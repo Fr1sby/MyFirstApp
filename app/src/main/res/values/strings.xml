@@ -1,0 +1,4 @@
+<resources>
+    <string name="main_text">Мое первое приложение</string>
+    <string name="student_info">Студент: Решетников\nГруппа: 3.2Исип-3</string>
+</resources>
