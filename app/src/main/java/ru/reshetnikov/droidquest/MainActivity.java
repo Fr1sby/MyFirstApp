@@ -1,5 +1,6 @@
 package ru.reshetnikov.droidquest;
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.util.Log;
 import android.view.View;
@@ -13,8 +14,12 @@ import androidx.appcompat.app.AppCompatActivity;
 
 public class MainActivity extends AppCompatActivity {
 
+    private boolean mIsDeceiver;
     private static final String TAG = "QuestActivity";  // константа для логирования
     private static final String KEY_INDEX = "index";  // ключ для сохранения индекса
+    private Button mDeceitButton;  // новая кнопка
+    private static final int REQUEST_CODE_DECEIT = 0;
+
 
 
 
@@ -26,14 +31,22 @@ public class MainActivity extends AppCompatActivity {
         boolean answerIsTrue = mQuestionBank[mCurrentIndex].isAnswerTrue();
 
         int messageResId;
-        if (userPressedTrue == answerIsTrue) {
-            messageResId = R.string.correct_toast;
+
+        // Если пользователь подсмотрел ответ
+        if (mIsDeceiver) {
+            messageResId = R.string.judgment_toast;
         } else {
-            messageResId = R.string.incorrect_toast;
+            // Обычная проверка ответа
+            if (userPressedTrue == answerIsTrue) {
+                messageResId = R.string.correct_toast;
+            } else {
+                messageResId = R.string.incorrect_toast;
+            }
         }
 
         Toast.makeText(this, messageResId, Toast.LENGTH_SHORT).show();
     }
+
 
 
     private Button mTrueButton;
@@ -44,6 +57,8 @@ public class MainActivity extends AppCompatActivity {
 
     private Question[] mQuestionBank;    // массив вопросов
     private int mCurrentIndex = 0;       // индекс текущего вопроса
+
+
 
     @Override
     protected void onSaveInstanceState(Bundle outState) {
@@ -82,6 +97,23 @@ public class MainActivity extends AppCompatActivity {
         super.onDestroy();
         Log.d(TAG, "onDestroy() вызван");
     }
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+
+        // Проверяем, что результат успешный
+        if (resultCode != RESULT_OK) {
+            return;
+        }
+
+        // Проверяем код запроса
+        if (requestCode == REQUEST_CODE_DECEIT) {
+            if (data != null) {
+                mIsDeceiver = DeceitActivity.wasAnswerShown(data);
+            }
+        }
+    }
+
 
 
 
@@ -106,6 +138,20 @@ public class MainActivity extends AppCompatActivity {
                 new Question(R.string.question_10, false)
         };
 
+        // Получение ссылки на кнопку "Обмануть!"
+        mDeceitButton = findViewById(R.id.deceit_button);
+
+        // Обработчик кнопки "Обмануть!"
+        mDeceitButton.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                boolean answerIsTrue = mQuestionBank[mCurrentIndex].isAnswerTrue();
+                Intent intent = DeceitActivity.newIntent(MainActivity.this, answerIsTrue);
+                startActivityForResult(intent, REQUEST_CODE_DECEIT);  // ожидаем результат
+            }
+        });
+
+
 
         mTrueButton = findViewById(R.id.true_button);
         mFalseButton = findViewById(R.id.false_button);
@@ -116,18 +162,20 @@ public class MainActivity extends AppCompatActivity {
         mNextButton.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                // Переход к следующему вопросу (циклический)
                 mCurrentIndex = (mCurrentIndex + 1) % mQuestionBank.length;
+                mIsDeceiver = false;  // сбрасываем флаг при смене вопроса
                 updateQuestion();
             }
+
         });
         mPrevButton.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                // Переход к предыдущему вопросу (циклический)
                 mCurrentIndex = (mCurrentIndex - 1 + mQuestionBank.length) % mQuestionBank.length;
+                mIsDeceiver = false;  // сбрасываем флаг при смене вопроса
                 updateQuestion();
             }
+
         });
         updateQuestion();
 
@@ -137,6 +185,7 @@ public class MainActivity extends AppCompatActivity {
                 checkAnswer(true);
             }
         });
+
 
         mFalseButton.setOnClickListener(new View.OnClickListener() {
             @Override

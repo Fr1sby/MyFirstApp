@@ -5,8 +5,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:gravity="center"
-    android:background="@color/background_light">
+    android:gravity="center">
 
     <TextView
         android:id="@+id/question_text_view"
@@ -70,6 +69,17 @@
             android:layout_margin="8dp"/>
 
     </LinearLayout>
+
+    <Button
+        android:id="@+id/deceit_button"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="@string/deceit_button"
+        android:textSize="18sp"
+        android:layout_marginTop="16dp"
+        android:backgroundTint="@android:color/holo_red_light"/>
+
+
 
 </LinearLayout>
 
