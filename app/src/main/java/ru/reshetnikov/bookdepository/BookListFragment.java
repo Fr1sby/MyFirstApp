@@ -1,5 +1,6 @@
 package ru.reshetnikov.bookdepository;
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -13,10 +14,17 @@ import java.text.SimpleDateFormat;
 import java.util.List;
 import java.util.Locale;
 
+
 public class BookListFragment extends Fragment {
 
     private RecyclerView mBookRecyclerView;
     private BookAdapter mAdapter;
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        updateUI();
+    }
 
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
@@ -43,30 +51,25 @@ public class BookListFragment extends Fragment {
     }
 
     // ViewHolder
-    private class BookHolder extends RecyclerView.ViewHolder {
+    private class BookHolder extends RecyclerView.ViewHolder implements View.OnClickListener {
+
+
+
         private Book mBook;
+
         private TextView mTitleTextView;
         private TextView mDateTextView;
         private CheckBox mReadedCheckBox;
 
+
         public BookHolder(LayoutInflater inflater, ViewGroup parent) {
             super(inflater.inflate(R.layout.list_item_book, parent, false));
-
+            itemView.setOnClickListener(this);
             mTitleTextView = itemView.findViewById(R.id.list_item_book_title_text_view);
             mDateTextView = itemView.findViewById(R.id.list_item_book_date_text_view);
             mReadedCheckBox = itemView.findViewById(R.id.list_item_book_readed_check_box);
-            itemView.setOnClickListener(new View.OnClickListener() {
-                @Override
-                public void onClick(View v) {
-                    // Переход к BookActivity
-                    // Пока заглушка
-                    android.widget.Toast.makeText(v.getContext(),
-                            "Книга: " + mBook.getTitle(),
-                            android.widget.Toast.LENGTH_SHORT).show();
-                }
-            });
-
         }
+
 
         public void bind(Book book) {
             mBook = book;
@@ -78,7 +81,15 @@ public class BookListFragment extends Fragment {
 
             mReadedCheckBox.setChecked(mBook.isReaded());
         }
+
+        @Override
+        public void onClick(View v) {
+            Intent intent = BookActivity.newIntent(getActivity(), mBook.getId());
+            startActivity(intent);
+        }
+
     }
+
 
     // Adapter
     private class BookAdapter extends RecyclerView.Adapter<BookHolder> {
@@ -87,6 +98,7 @@ public class BookListFragment extends Fragment {
         public BookAdapter(List<Book> books) {
             mBooks = books;
         }
+
 
         @Override
         public BookHolder onCreateViewHolder(ViewGroup parent, int viewType) {
