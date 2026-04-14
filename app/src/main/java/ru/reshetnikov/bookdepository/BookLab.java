@@ -15,6 +15,13 @@ public class BookLab {
         return null;
     }
 
+    public void addBook(Book book) {
+        mBooks.add(book);
+    }
+    public void deleteBook(Book book) {
+        mBooks.remove(book);
+    }
+
     private static BookLab sBookLab;
     private List<Book> mBooks;
 
