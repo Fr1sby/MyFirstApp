@@ -40,6 +40,12 @@ public class BookFragment extends Fragment {
         fragment.setArguments(args);
         return fragment;
     }
+    @Override
+    public void onPause() {
+        super.onPause();
+        BookLab.get(getActivity()).updateBook(mBook);
+    }
+
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
@@ -128,4 +134,5 @@ public class BookFragment extends Fragment {
         mDateTextView.setText(sdf.format(mBook.getDate()));
     }
 }
+
 
