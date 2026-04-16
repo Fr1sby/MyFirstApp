@@ -4,12 +4,16 @@ import android.content.ContentValues;
 import android.content.Context;
 import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
+import android.os.Environment;
+
+import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 import ru.reshetnikov.bookdepository.database.BookBaseHelper;
 import ru.reshetnikov.bookdepository.database.BookCursorWrapper;
 import ru.reshetnikov.bookdepository.database.BookDbSchema.BookTable;
+
 public class BookLab {
     private static BookLab sBookLab;
     private Context mContext;
@@ -55,6 +59,14 @@ public class BookLab {
         }
         return books;
     }
+    public File getPhotoFile(Book book) {
+        File externalFilesDir = mContext.getExternalFilesDir(Environment.DIRECTORY_PICTURES);
+        if (externalFilesDir == null) {
+            return null;
+        }
+        return new File(externalFilesDir, book.getPhotoFilename());
+    }
+
     public Book getBook(UUID id) {
         BookCursorWrapper cursor = queryBooks(
                 BookTable.Cols.UUID + " = ?",
